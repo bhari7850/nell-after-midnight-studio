@@ -33,3 +33,6 @@ https://docs.github.com/en/actions/concepts/billing-and-usage
 https://developers.google.com/youtube/data/guides/uploading_a_video
 https://developers.google.com/youtube/data/reference/rest/v3/videos/insert
 https://developers.google.com/identity/protocols/oauth2#expiration
+
+## Character rig (upgraded)
+The approved dark-hoodie character has layered artwork under rig/assets. The DragonBones JavaScript runtime (MIT, npm dragonbones.js 5.7.4) computes walking joint transforms in rig/motion.js. Synfig renders a 48-frame hip/knee cycle using these transforms; rig_actor.py composites the rendered cycle, close-ups and expression poses into the episode. FFmpeg combines them with the existing narration and effects. GitHub Actions installs Synfig and uses the locked npm dependencies. Run npm ci --prefix rig --ignore-scripts, python rig/render_cycle.py, then python produce.py KEY --voice piper from the repository root. The generated cycle is ignored by git. Face changes are still pose-based; the rig does not yet have lip-sync, independent hair deformation or a complete hand joint hierarchy.

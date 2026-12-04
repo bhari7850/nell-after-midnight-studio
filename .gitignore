@@ -2,3 +2,6 @@ out/
 __pycache__/
 .env
 client_secret*.json
+
+rig/node_modules/
+rig/cycle/

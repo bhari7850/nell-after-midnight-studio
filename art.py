@@ -102,12 +102,9 @@ def frame(scene,t,p,index):
             d.ellipse((44,205,91,257),fill="#111121")
             d.polygon([(56,250),(81,250),(108+int(12*p),382),(32,370)],fill="#111121")
     pose="phone" if shot in ("close","phone") else shot
-    scale={"close":2.2,"phone":1.1,"bed":.95,"door":1.05,"reveal":.88}.get(shot,1.13)
-    sprite=actor(scene["expression"],pose,int((t+.4*index)%3.3<.13),int(2*math.sin(t*2)))
-    size=tuple(round(v*scale) for v in sprite.size)
-    sprite=sprite.resize(size,Image.Resampling.BICUBIC)
-    loc={"close":(-38,72),"bed":(35,192),"door":(146,191),"reveal":(150,233)}.get(shot,(67,168))
-    im.paste(sprite,(loc[0]+int(4*math.sin(t)),loc[1]+int(2*math.sin(t*2))),sprite)
+    from rig_actor import actor as rig_actor
+    sprite,loc=rig_actor(scene,t,p,index)
+    im.paste(sprite,loc,sprite)
     inset=int(4+9*p); im=im.crop((inset,2*inset,360-inset,640-2*inset)).resize((360,640),Image.Resampling.BICUBIC)
     d=ImageDraw.Draw(im)
     if shot=="phone":
