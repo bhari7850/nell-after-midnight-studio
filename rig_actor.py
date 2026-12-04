@@ -3,11 +3,12 @@ import math
 from pathlib import Path
 from functools import lru_cache
 from PIL import Image
+from rig.masks import opaque_character, PORTRAITS
 ROOT=Path(__file__).resolve().parent/"rig"
 @lru_cache(maxsize=80)
 def asset(name):
     path=ROOT/"cycle"/name if name.startswith("walk.") else ROOT/"assets"/(name+".png")
-    im=Image.open(path).convert("RGBA")
+    im=opaque_character(Image.open(path), name in PORTRAITS)
     return im.crop(im.getbbox())
 def actor(scene,t,p,index):
     shot=scene["shot"];face=scene["expression"]
