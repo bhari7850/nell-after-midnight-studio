@@ -1,0 +1,80 @@
+name: Nell After Midnight
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2,10,18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: nell-production
+  cancel-in-progress: false
+jobs:
+  episode:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'workflow_dispatch' || vars.ENABLE_SCHEDULE == 'yes')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Identify episode and check history
+        id: slot
+        env:
+          RUN_KEY: ${{ github.run_id }}
+        run: |
+          key="run-$RUN_KEY"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          if test -e "history/$key.json"; then echo "skip=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.slot.outputs.skip != 'yes'
+        with:
+          python-version: '3.11'
+      - name: Install rendering tools
+        if: steps.slot.outputs.skip != 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Produce and validate episode
+        if: steps.slot.outputs.skip != 'yes'
+        env:
+          KEY: ${{ steps.slot.outputs.key }}
+          NARRATOR: ${{ vars.NARRATOR || 'piper' }}
+        run: |
+          python produce.py "$KEY" --voice "$NARRATOR"
+          python verify.py
+      - name: Save private-repository test preview
+        if: steps.slot.outputs.skip != 'yes' && github.event.repository.private
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ github.run_id }}
+          path: |
+            out/episode.mp4
+            out/storyboard.json
+          retention-days: 1
+      - name: Persist reservation before external upload
+        if: steps.slot.outputs.skip != 'yes'
+        run: |
+          git config user.name 'nell-studio[bot]'
+          git config user.email 'nell-studio@users.noreply.github.com'
+          python publish.py reserve
+          git add history
+          git commit -m 'Reserve production slot'
+          git push
+      - name: Upload privately
+        if: steps.slot.outputs.skip != 'yes' && vars.ENABLE_PRIVATE_UPLOAD == 'yes'
+        env:
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
+        run: python publish.py upload
+      - name: Record result
+        if: steps.slot.outputs.skip != 'yes'
+        env:
+          UPLOAD: ${{ vars.ENABLE_PRIVATE_UPLOAD }}
+        run: |
+          if [[ "$UPLOAD" != yes ]]; then python publish.py rendered; fi
+          git add history
+          git commit -m 'Finalize production slot'
+          git push

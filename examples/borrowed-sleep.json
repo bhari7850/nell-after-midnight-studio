@@ -1,0 +1,115 @@
+{
+  "key": "pilot",
+  "variant": "10-0",
+  "title": "Borrowed Sleep | Nell After Midnight",
+  "description": "My pillow counted down the minutes aloud. An original animated short from Nell After Midnight. #Shorts #CartoonHorror",
+  "keywords": [
+    "cartoon horror",
+    "animated short",
+    "English horror",
+    "Borrowed Sleep"
+  ],
+  "hashtags": [
+    "#Shorts",
+    "#CartoonHorror"
+  ],
+  "scenes": [
+    {
+      "shot": "room",
+      "expression": "confused",
+      "narration": "My pillow counted down the minutes aloud.",
+      "caption": "My pillow counted down the minutes aloud.",
+      "background": "moonlit attic",
+      "effect": "tone",
+      "prop": "bed",
+      "start": 0.0,
+      "seconds": 4.0,
+      "voice_seconds": 2.52
+    },
+    {
+      "shot": "bed",
+      "expression": "normal",
+      "narration": "I'd been awake for hours but the fabric felt warm.",
+      "caption": "I'd been awake for hours but the fabric felt warm.",
+      "background": "moonlit attic",
+      "effect": "room",
+      "prop": "bed",
+      "start": 4.0,
+      "seconds": 4.15,
+      "voice_seconds": 3.375
+    },
+    {
+      "shot": "close",
+      "expression": "confused",
+      "narration": "The screen lit up before I touched it.",
+      "caption": "The screen lit up before I touched it.",
+      "background": "moonlit attic",
+      "effect": "steps",
+      "prop": "bed",
+      "start": 8.15,
+      "seconds": 4.0,
+      "voice_seconds": 2.205
+    },
+    {
+      "shot": "phone",
+      "expression": "scared",
+      "narration": "Sleep has been transferred.",
+      "caption": "Sleep has been transferred.",
+      "background": "moonlit attic",
+      "effect": "ping",
+      "prop": "bed",
+      "start": 12.15,
+      "seconds": 4.0,
+      "voice_seconds": 2.0
+    },
+    {
+      "shot": "phone",
+      "expression": "shocked",
+      "narration": "The message had my fingerprint on it.",
+      "caption": "The message had my fingerprint on it.",
+      "background": "moonlit attic",
+      "effect": "ping",
+      "prop": "bed",
+      "start": 16.15,
+      "seconds": 4.0,
+      "voice_seconds": 2.14
+    },
+    {
+      "shot": "door",
+      "expression": "behind",
+      "narration": "I watched the room and waited for it to happen again.",
+      "caption": "I watched the room and waited for it to happen again.",
+      "background": "moonlit attic",
+      "effect": "creak",
+      "prop": "bed",
+      "start": 20.15,
+      "seconds": 3.95,
+      "voice_seconds": 2.885
+    },
+    {
+      "shot": "reveal",
+      "expression": "shocked",
+      "narration": "A hollow shaped like my head deepened in the sheets.",
+      "caption": "A hollow shaped like my head deepened in the sheets.",
+      "background": "moonlit attic",
+      "effect": "sting",
+      "prop": "bed",
+      "start": 24.1,
+      "seconds": 3.95,
+      "voice_seconds": 2.93
+    },
+    {
+      "shot": "close",
+      "expression": "scared",
+      "narration": "Somewhere a stranger woke up with all my memories.",
+      "caption": "Somewhere a stranger woke up with all my memories.",
+      "background": "moonlit attic",
+      "effect": "room",
+      "prop": "bed",
+      "start": 28.05,
+      "seconds": 3.95,
+      "voice_seconds": 2.995
+    }
+  ],
+  "voice": "flite"
+}
