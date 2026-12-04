@@ -66,7 +66,10 @@ def main(key,engine):
     OUT.mkdir(exist_ok=True)
     records=[json.loads(p.read_text()) for p in sorted(Path("history").glob("*.json"))]
     if any(r["key"]==key for r in records): raise SystemExit("Episode already reserved")
-    story=generate(key,records)
+    from illustrated import next_pack, load_story, draw
+    pack = next_pack(records)
+    legacy = [r for r in records if not r["variant"].startswith("illustrated:")]
+    story = load_story(pack,key) if pack else generate(key,legacy)
     try: voices=[speech(s["narration"],i,engine) for i,s in enumerate(story["scenes"])]
     except (OSError,subprocess.SubprocessError):
         if engine!="edge": raise
@@ -83,11 +86,12 @@ def main(key,engine):
             scene.update(start=elapsed/FPS,seconds=count/FPS,voice_seconds=len(voice)/RATE)
             audio.writeframes(soundtrack(scene,voice,count*RATE//FPS,rng)); elapsed+=count
     (OUT/"storyboard.json").write_text(json.dumps(story,indent=2))
-    cmd=["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","360x640","-r",str(FPS),"-i","-","-i",str(OUT/"mix.wav"),"-vf","scale=1080:1920:flags=lanczos","-c:v","libx264","-threads","3","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-c:a","aac","-b:a","96k","-movflags","+faststart",str(OUT/"episode.mp4")]
+    cmd=["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",("1080x1920" if pack else "360x640"),"-r",str(FPS),"-i","-","-i",str(OUT/"mix.wav"),"-vf","scale=1080:1920:flags=lanczos","-c:v","libx264","-threads","3","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-c:a","aac","-b:a","96k","-movflags","+faststart",str(OUT/"episode.mp4")]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
         for i,(scene,count) in enumerate(zip(story["scenes"],frames)):
             for k in range(count):
-                proc.stdin.write(frame(scene,k/FPS,k/count,i).tobytes())
+                image = draw(pack,scene,k/FPS,k/count,i) if pack else frame(scene,k/FPS,k/count,i)
+                proc.stdin.write(image.tobytes())
         proc.stdin.close()
         if proc.wait(): raise RuntimeError("Video encoding failed")
     print(f"Rendered {elapsed/FPS:.2f}s using {engine}",flush=True)
